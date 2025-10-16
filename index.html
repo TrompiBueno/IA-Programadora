@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IA Programadora</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px;}
+  h1{margin-bottom:20px}
+  select,input,textarea,button{padding:10px 14px;margin:5px;border-radius:8px;border:none;font-size:16px;width:300px}
+  textarea{height:150px;resize:vertical;font-family:monospace}
+  button{background:#0ff;color:#000;font-weight:700;cursor:pointer;transition:0.2s}
+  button:hover{background:#0cc}
+  #output{margin-top:20px;padding:12px;background:#222;border-radius:12px;max-width:600px;min-height:100px;white-space:pre-wrap;overflow-x:auto;font-family:monospace;position:relative}
+  #copyBtn{position:absolute;top:5px;right:5px;padding:5px 10px;font-size:14px;cursor:pointer;background:#0ff;color:#000;border:none;border-radius:5px;}
+  #copyBtn:hover{background:#0cc}
+</style>
+</head>
+<body>
+<h1>IA Programadora</h1>
+<select id="language">
+  <option value="HTML">HTML</option>
+  <option value="Python">Python</option>
+</select>
+<textarea id="prompt" placeholder="Escribe lo que quieres generar o preguntar"></textarea>
+<button id="generate">Generar Código</button>
+<div id="output">
+  <pre id="codeDisplay">Aquí aparecerá el código generado.</pre>
+  <button id="copyBtn">Copiar</button>
+</div>
+<script>
+const url='https://magicloops.dev/api/loop/26040428-d335-4209-b6fb-7e40d44f6a94/run';
+const codeDisplay=document.getElementById('codeDisplay');
+const promptInput=document.getElementById('prompt');
+const generateBtn=document.getElementById('generate');
+const languageSelect=document.getElementById('language');
+const copyBtn=document.getElementById('copyBtn');
+
+generateBtn.addEventListener('click',async()=>{
+  const promptText=promptInput.value.trim();
+  const language=languageSelect.value;
+  if(!promptText){codeDisplay.textContent='Escribe algo para que la IA genere código.'; return;}
+  codeDisplay.textContent='Generando código...';
+
+  const prompt=`Eres un asistente experto en ${language}. Genera código para: ${promptText}. Devuelve solo el código, sin explicaciones.`;
+
+  try{
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,temperature:0.7,max_tokens:300})
+    });
+    const data=await res.json();
+    codeDisplay.textContent=data.reply || 'No se pudo generar código.';
+  }catch(e){
+    codeDisplay.textContent='Error al generar código: '+e;
+  }
+});
+
+copyBtn.addEventListener('click',()=>{
+  const code=codeDisplay.textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    alert('Código copiado al portapapeles');
+  }).catch(err=>{
+    alert('Error al copiar: '+err);
+  });
+});
+</script>
+</body>
+</html>
